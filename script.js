@@ -1,100 +1,108 @@
-let ballX = [];
-let ballY = [];
-let ballSpeed = [];
-let ballColor = [];
-
+let ballX, ballY, ballSpeed, ballSize, ballColor;
 let paddleX;
 let score = 0;
 let gameOver = false;
 
 function setup() {
-  createCanvas(400, 400);
+  createCanvas(500, 500);
 
-  for (let i = 0; i < 1; i++) {
-    ballX[i] = random(width);
-    ballY[i] = 0;
-    ballSpeed[i] = 4;
-    ballColor[i] = color(random(255), random(255), random(255)); 
-  }
+  ballSize = random(15, 60);
+  ballX = random(ballSize / 2, width - ballSize / 2);
+  ballY = 0;
+  ballSpeed = 4;
+  ballColor = color(random(255), random(255), random(255));
 
   paddleX = width / 2;
 }
 
 function draw() {
-  background(200);
+  background(180, 220, 255);
 
- 
   if (gameOver) {
-    textSize(32);
-    textAlign(CENTER);
     fill(0);
-    text("Game Over", width / 2, height / 2);
-    text("Score: " + score, width / 2, height / 2 + 40);
+    textAlign(CENTER);
+    textSize(40);
+    text("GAME OVER", width / 2, height / 2 - 20);
 
-    textSize(20);
-    text("Press SPACE to Restart", width / 2, height / 2 + 80);
+    textSize(24);
+    text("Final Score: " + score, width / 2, height / 2 + 20);
+
+    textSize(18);
+    text("Press SPACE to Restart", width / 2, height / 2 + 60);
     return;
   }
 
-  
-  for (let i = 0; i < ballX.length; i++) {
-    fill(ballColor[i]);
-    ellipse(ballX[i], ballY[i], 20, 20);
-    ballY[i] += ballSpeed[i];
+  fill(ballColor);
+  noStroke();
+  ellipse(ballX, ballY, ballSize, ballSize);
 
-  
-    if (
-      ballY[i] > height - 30 &&
-      ballX[i] > paddleX - 40 &&
-      ballX[i] < paddleX + 40
-    ) {
-      score++;
-      ballY[i] = 0;
-      ballX[i] = random(width);
-      ballSpeed[i] += 0.3;
+  ballY += ballSpeed;
 
-      
-      ballColor[i] = color(random(255), random(255), random(255));
+  if (
+    ballY + ballSize / 2 >= height - 27 &&
+    ballY + ballSize / 2 <= height - 10 &&
+    ballX >= paddleX - 50 &&
+    ballX <= paddleX + 50
+  ) {
+
+    if (ballSize < 25) {
+      score += 3;
+    } else if (ballSize < 40) {
+      score += 2;
+    } else {
+      score += 1;
     }
 
-    
-    if (ballY[i] > height) {
-      gameOver = true;
-    }
+    ballSize = random(15, 60);
+    ballX = random(ballSize / 2, width - ballSize / 2);
+    ballY = 0;
+    ballSpeed += 0.5;
+
+    ballColor = color(
+      random(255),
+      random(255),
+      random(255)
+    );
   }
 
-  
+  if (ballY - ballSize / 2 > height) {
+    gameOver = true;
+  }
   rectMode(CENTER);
-  fill(0);
-  rect(paddleX, height - 20, 80, 10);
+  fill(50);
+  rect(paddleX, height - 20, 100, 15);
 
- 
-  if (keyIsDown(LEFT_ARROW)) paddleX -= 10;
-  if (keyIsDown(RIGHT_ARROW)) paddleX += 10;
-
-  paddleX = constrain(paddleX, 40, width - 40);
-
-
-  fill(0);
-  textSize(16);
-  text("Score: " + score, 10, 20);
-}
-
-
-function keyPressed() {
-  if (key === " ") {
-    restartGame();
+  if (keyIsDown(LEFT_ARROW)) {
+    paddleX -= 10;
   }
-}
 
-function restartGame() {
-  score = 0;
-  gameOver = false;
+  if (keyIsDown(RIGHT_ARROW)) {
+    paddleX += 10;
+  }
 
-  for (let i = 0; i < ballX.length; i++) {
-    ballX[i] = random(width);
-    ballY[i] = 0;
-    ballSpeed[i] = 4;
-    ballColor[i] = color(random(255), random(255), random(255));
+  paddleX = constrain(paddleX, 50, width - 50);
+
+  fill(0);
+  textAlign(LEFT);
+  textSize(26);
+  text("⭐ Score: " + score, 10, 35);
+
+  textSize(16);
+  text("Speed: " + nf(ballSpeed, 1, 1), 10, 60);
+}function keyPressed() {
+  if (key === " ") {
+    score = 0;
+    gameOver = false;
+
+    ballSize = random(15, 60);
+    ballX = random(ballSize / 2, width - ballSize / 2);
+    ballY = 0;
+    ballSpeed = 4;
+
+    ballColor = color(
+      random(255),
+      random(255),
+      random(255)
+    );
   }
 }
